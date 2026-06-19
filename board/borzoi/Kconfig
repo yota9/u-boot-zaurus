@@ -1,0 +1,9 @@
+if TARGET_BORZOI
+
+config SYS_BOARD
+	default "borzoi"
+
+config SYS_CONFIG_NAME
+	default "borzoi"
+
+endif

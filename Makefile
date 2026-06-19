@@ -872,6 +872,40 @@ ifeq ($(CONFIG_MPC85xx)$(CONFIG_OF_SEPARATE),yy)
 ALL-y += u-boot-with-dtb.bin
 endif
 
+ifneq ($(CONFIG_TARGET_BORZOI),)
+BORZOI_HEADER     := board/borzoi/borzoi-header
+BORZOI_SLOT_MAX   := 0x13C000
+
+# Generate u-boot.bin size LE
+quiet_cmd_borzoi_size = BORZ-S  $@
+      cmd_borzoi_size = set -e; \
+        sz=$$(stat -c %s u-boot.bin); \
+        b0=$$((sz & 0xff)); b1=$$(((sz >> 8) & 0xff)); \
+        b2=$$(((sz >> 16) & 0xff)); b3=$$(((sz >> 24) & 0xff)); \
+        printf "$$(printf '\\%03o' $$b0 $$b1 $$b2 $$b3)" > $@
+
+# Check final image size
+quiet_cmd_borzoi_check = BORZ-K  $@
+      cmd_borzoi_check = set -e; \
+        tsize=$$(stat -c %s $@); \
+        smax=$$(printf '%d' $(BORZOI_SLOT_MAX)); \
+        if [ $$tsize -gt $$smax ]; then \
+            echo "  ERROR: $@ ($$tsize) > kernel-слот ($(BORZOI_SLOT_MAX) = $$smax)"; \
+            exit 1; \
+        fi; \
+        echo "  OK: $@ = $$tsize bytes, fits $(BORZOI_SLOT_MAX)"
+
+$(BORZOI_HEADER)-size.bin: u-boot.bin FORCE
+	$(call if_changed,borzoi_size)
+
+# Concatinate bozoi header with uboot
+u-boot-zimage.bin: $(BORZOI_HEADER).bin $(BORZOI_HEADER)-size.bin u-boot.bin FORCE
+	$(call if_changed,cat)
+	$(call cmd,borzoi_check)
+
+ALL-y += u-boot-zimage.bin
+endif
+
 LDFLAGS_u-boot += $(LDFLAGS_FINAL)
 
 # Avoid 'Not enough room for program headers' error on binutils 2.28 onwards.

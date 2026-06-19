@@ -329,6 +329,39 @@ vidinfo_t panel_info = {
 };
 #endif /* CONFIG_LITTLETON_LCD */
 
+#ifdef CONFIG_BORZOI_LCD
+
+# define LCD_BPP	LCD_COLOR16
+
+# define REG_LCCR0   0x003008f8
+# define REG_LCCR3   0x04000001
+
+vidinfo_t panel_info = {
+	.vl_col		= 480,        /* xres */
+	.vl_row		= 640,        /* yres */
+	.vl_width	= 53,         /* width mm */
+	.vl_height	= 71,         /* height mm */
+	.vl_clkp	= CONFIG_SYS_HIGH,
+	.vl_oep		= CONFIG_SYS_HIGH,
+	.vl_hsp		= CONFIG_SYS_LOW,
+	.vl_vsp		= CONFIG_SYS_LOW,
+	.vl_dp		= CONFIG_SYS_HIGH,
+	.vl_bpix	= LCD_BPP,
+	.vl_rot     = 1,
+	.vl_lbw		= 0,
+	.vl_splt	= 0,          /* single panel */
+	.vl_clor	= 1,          /* color */
+	.vl_tft		= 1,          /* TFT active matrix */
+	.vl_hpw		= 40,         /* hsync_len */
+	.vl_blw		= 46,         /* left_margin (back porch) */
+	.vl_elw		= 125,        /* right_margin (front porch) */
+	.vl_vpw		= 3,          /* vsync_len */
+	.vl_bfw		= 1,          /* upper_margin */
+	.vl_efw		= 0,          /* lower_margin */
+};
+
+#endif /* CONFIG_BORZOI_LCD */
+
 /*----------------------------------------------------------------------*/
 
 static int pxafb_init_mem (void *lcdbase, vidinfo_t *vid);

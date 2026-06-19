@@ -1328,6 +1328,10 @@ config TARGET_H2200
 	bool "Support h2200"
 	select CPU_PXA
 
+config TARGET_BORZOI
+	bool "Support borzoi (sharp zaurus sl-c3100)"
+	select CPU_PXA
+
 config TARGET_ZIPITZ2
 	bool "Support zipitz2"
 	select CPU_PXA
@@ -1600,6 +1604,7 @@ source "board/freescale/s32v234evb/Kconfig"
 source "board/grinn/chiliboard/Kconfig"
 source "board/gumstix/pepper/Kconfig"
 source "board/h2200/Kconfig"
+source "board/borzoi/Kconfig"
 source "board/hisilicon/hikey/Kconfig"
 source "board/hisilicon/poplar/Kconfig"
 source "board/isee/igep003x/Kconfig"

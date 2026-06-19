@@ -56,6 +56,7 @@ inline void writelrb(uint32_t val, uint32_t addr)
 
 void pxa2xx_dram_init(void)
 {
+#ifndef CONFIG_PXA2XX_SKIP_DRAM_INIT
 	uint32_t tmp;
 	int i;
 	/*
@@ -174,6 +175,7 @@ void pxa2xx_dram_init(void)
 		tmp |= MDREFR_APD;
 		writelrb(tmp, MDREFR);
 	}
+#endif
 }
 
 void pxa_gpio_setup(void)
@@ -225,6 +227,7 @@ void pxa_interrupt_setup(void)
 
 void pxa_clock_setup(void)
 {
+#ifndef CONFIG_PXA2XX_SKIP_CLOCK_SETUP
 	writel(CONFIG_SYS_CKEN, CKEN);
 	writel(CONFIG_SYS_CCCR, CCCR);
 	asm volatile("mcr	p14, 0, %0, c6, c0, 0" : : "r"(0x0b));
@@ -233,6 +236,7 @@ void pxa_clock_setup(void)
 	writel(OSCC_OON, OSCC);
 	while (!(readl(OSCC) & OSCC_OOK))
 		asm volatile("" : : : "memory");
+#endif
 }
 
 void pxa_wakeup(void)
