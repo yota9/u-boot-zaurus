@@ -69,8 +69,11 @@
 #define LCD_BPP  LCD_COLOR16
 #endif
 
+/* Enable keyboard */
+#define CONFIG_KEYBOARD
+
 #define CONFIG_EXTRA_ENV_SETTINGS \
-    "stdin=nulldev\0" \
+    "stdin=bkeyboard\0" \
     "stdout=lcd\0" \
     "stderr=lcd\0"
 

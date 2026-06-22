@@ -39,7 +39,7 @@
 #define SCP_REG_GPWR SCP_REG(SCP_GPWR)
 #define SCP_REG_GPRR SCP_REG(SCP_GPRR)
 
-/* GPIO Direction   1 : outpu mode / 0:input mode */
+/* GPIO Direction   1 : output mode / 0:input mode */
 #define SCP_IO_DIR	( SCP_LED_GREEN | SCP_JK_B | SCP_CHRG_ON | \
 			  SCP_MUTE_L | SCP_MUTE_R | SCP_LED_ORANGE | \
 			  SCP_CF_POWER | SCP_JK_A | SCP_ADC_TEMP_ON )
