@@ -7,17 +7,15 @@
 #include <common.h>
 
 #ifndef CONFIG_SYS_DCACHE_OFF
+
+DECLARE_GLOBAL_DATA_PTR;
+
 void invalidate_dcache_all(void)
 {
 	/* Flush/Invalidate I cache */
 	asm volatile("mcr p15, 0, %0, c7, c5, 0\n" : : "r"(0));
 	/* Flush/Invalidate D cache */
 	asm volatile("mcr p15, 0, %0, c7, c6, 0\n" : : "r"(0));
-}
-
-void flush_dcache_all(void)
-{
-	return invalidate_dcache_all();
 }
 
 void invalidate_dcache_range(unsigned long start, unsigned long stop)
@@ -33,8 +31,32 @@ void invalidate_dcache_range(unsigned long start, unsigned long stop)
 
 void flush_dcache_range(unsigned long start, unsigned long stop)
 {
-	return invalidate_dcache_range(start, stop);
+	start &= ~(CONFIG_SYS_CACHELINE_SIZE - 1);
+	stop  &= ~(CONFIG_SYS_CACHELINE_SIZE - 1);
+
+	while (start <= stop) {
+		/* clean D-cache line by MVA */
+		asm volatile("mcr p15, 0, %0, c7, c10, 1\n" : : "r"(start));
+		/* invalidate D-cache line by MVA */
+		asm volatile("mcr p15, 0, %0, c7, c6, 1\n" : : "r"(start));
+		start += CONFIG_SYS_CACHELINE_SIZE;
+	}
+	/* drain write buffer */
+	asm volatile("mcr p15, 0, %0, c7, c10, 4\n" : : "r"(0));
 }
+
+void flush_dcache_all(void)
+{
+	/* The mapping is 1:1 so we would use dram banks setup here */
+	for (int i = 0; i < CONFIG_NR_DRAM_BANKS; i++) {
+		if (!gd->bd->bi_dram[i].size)
+			continue;
+		flush_dcache_range(gd->bd->bi_dram[i].start,
+		                   gd->bd->bi_dram[i].start +
+		                   gd->bd->bi_dram[i].size);
+	}
+}
+
 #else /* #ifndef CONFIG_SYS_DCACHE_OFF */
 void invalidate_dcache_all(void)
 {
