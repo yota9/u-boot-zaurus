@@ -12,6 +12,8 @@
 #include <asm/io.h>
 #include <asm/arch/pxa-regs.h>
 
+#include "board.h"
+
 #define SSP2_BASE         0x41700000
 #define SSP2_SSCR0_REG    (SSP2_BASE + 0x00)
 #define SSP2_SSCR1_REG    (SSP2_BASE + 0x04)
@@ -22,7 +24,7 @@
 #define SSSR_RNE    (1 << 3)   /* Rx FIFO Not Empty */
 #define SSSR_BSY    (1 << 4)   /* Busy */
 
-/* LCDTG regs */
+/* LCD Timgin Generator regs */
 #define RESCTL_ADRS     0x00
 #define PHACTRL_ADRS    0x01
 #define DUTYCTRL_ADRS   0x02
@@ -108,7 +110,7 @@ static int get_phadadj(void)
 
 static void ssp_init(void)
 {
-    writel(readl(CKEN) | (1 << 3), CKEN);
+    writel(readl(CKEN) | CKEN3_SSP, CKEN); // SSP2 enable
     writel(0x01ab, SSP2_SSCR0_REG);
     writel(0,      SSP2_SSCR1_REG);
 }
@@ -203,6 +205,20 @@ static void set_common_voltage(uint8_t base, uint8_t comadj)
 	i2c_stop(base);
 }
 
+static void enable_backlight(void)
+{
+    #define SetBacklightVR(a)   if (a) {reset_scoop2_gpio(SCP2_BACKLIGHT_CONT);} else {set_scoop2_gpio(SCP2_BACKLIGHT_CONT);}
+    #define SetBacklightOn(a)   if (a) {set_scoop2_gpio(SCP2_BACKLIGHT_ON);} else {reset_scoop2_gpio(SCP2_BACKLIGHT_ON);}
+
+    /* Maximum PWM for brightness */
+    lcdtg_send(DUTYCTRL_ADRS, 0x11);
+    SetBacklightVR(1);
+    SetBacklightOn(1);
+
+    #undef SetBacklightOn
+    #undef SetBacklightVR
+}
+
 static void borzoi_panel_power_on(void)
 {
 	ssp_init();
@@ -278,6 +294,6 @@ static void borzoi_panel_power_on(void)
 
 void lcd_enable(void)
 {
-    printf("borzoi: lcd_enable, init panel\n");
     borzoi_panel_power_on();
+    enable_backlight();
 }
