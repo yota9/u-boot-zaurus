@@ -72,6 +72,14 @@
 /* Enable PXA SD driver */
 #define CONFIG_PXA_MMC_GENERIC
 
+/* Nand support */
+#define CONFIG_SYS_NAND_BASE       0x0C000000
+#define CONFIG_SYS_MAX_NAND_DEVICE 1
+#define CONFIG_SYS_NAND_MAX_CHIPS  1
+#define CONFIG_JFFS2_NAND
+#define CONFIG_JFFS2_DEV "nand0"
+#define CONFIG_JFFS2_PART_OFFSET  0x02700000   /* 39MB */
+
 /* Enable ATAGS support */
 #define CONFIG_SETUP_MEMORY_TAGS
 #define CONFIG_CMDLINE_TAG

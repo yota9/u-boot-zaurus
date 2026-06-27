@@ -4,7 +4,7 @@
 #
 # Copyright (C) 2026 Vladislav Khmelevskii <och95v@gmail.com>
 
-obj-y	:= borzoi.o borzoi_lcd.o borzoi_scoop.o borzoi_keyboard.o
+obj-y	:= borzoi.o borzoi_lcd.o borzoi_scoop.o borzoi_keyboard.o borzoi_nand.o
 
 extra-y := borzoi-header.bin
 
