@@ -49,10 +49,11 @@
 #define CONFIG_SYS_GPCR2_VAL    0x02040000
 #define CONFIG_SYS_GPCR3_VAL    0x01820004
 /* PSSR - Power Manager Sleep Status Register, enable pins */
-#define CONFIG_SYS_PSSR_VAL		0x30
+#define CONFIG_SYS_PSSR_VAL	0x30
 
-/* TODO CCCR, CKEN clocks */
-#define CONFIG_PXA2XX_SKIP_CLOCK_SETUP true
+/* Clock setup default values  */
+#define CONFIG_SYS_CCCR	0x2000210
+#define CONFIG_SYS_CKEN	0x580240
 
 /* Enable full uart */
 #define CONFIG_FFUART
