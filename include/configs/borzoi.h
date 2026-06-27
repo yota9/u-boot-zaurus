@@ -69,9 +69,6 @@
 /* Enable keyboard */
 #define CONFIG_KEYBOARD
 
-/* Enable PXA SD driver */
-#define CONFIG_PXA_MMC_GENERIC
-
 /* Nand support */
 #define CONFIG_SYS_NAND_BASE       0x0C000000
 #define CONFIG_SYS_MAX_NAND_DEVICE 1
@@ -89,5 +86,7 @@
     "stdin=bkeyboard\0" \
     "stdout=lcd\0" \
     "stderr=lcd\0"
+
+#include "pxa-common.h"
 
 #endif /* __CONFIG_H */

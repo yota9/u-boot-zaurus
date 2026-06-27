@@ -56,7 +56,6 @@ static inline int gpio_level(unsigned long reg, int bit)
 }
 
 static inline int no_sd_card(void)       { return gpio_level(GPLR0, 9);  }
-static inline int usb_is_client(void)    { return gpio_level(GPLR1, 9);  }
 static inline int btn_onoff(void)        { return gpio_level(GPLR2, 31); }
 static inline int bat_cover(void)        { return gpio_level(GPLR2, 26); }
 static inline int ac_cable_out(void)     { return gpio_level(GPLR3, 19); }
@@ -103,16 +102,6 @@ static void sd_detect(void)
 	}
 #undef SD_DEBOUNCE
 #endif
-}
-
-static void check_usb_host(void)
-{
-	if (!usb_is_client()) {
-		printf("\nUsb host is currently unsupported");
-		while(!usb_is_client())
-			mdelay(100);
-		printf("\n");
-	}
 }
 
 static void check_power_off(void)
@@ -332,7 +321,6 @@ static int bkeyboard_tstc(struct stdio_dev *dev)
 
 	check_is_charging();
 	check_power_off();
-	check_usb_host();
 	sd_detect();
 
 	/* still draining a pending escape seq or buffered char */
