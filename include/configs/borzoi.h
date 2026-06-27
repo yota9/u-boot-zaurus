@@ -69,6 +69,14 @@
 /* Enable keyboard */
 #define CONFIG_KEYBOARD
 
+/* Enable PXA SD driver */
+#define CONFIG_PXA_MMC_GENERIC
+
+/* Enable ATAGS support */
+#define CONFIG_SETUP_MEMORY_TAGS
+#define CONFIG_CMDLINE_TAG
+#define CONFIG_INITRD_TAG
+
 #define CONFIG_EXTRA_ENV_SETTINGS \
     "stdin=bkeyboard\0" \
     "stdout=lcd\0" \

@@ -42,7 +42,7 @@
 /* GPIO Direction   1 : output mode / 0:input mode */
 #define SCP_IO_DIR	( SCP_LED_GREEN | SCP_JK_B | SCP_CHRG_ON | \
 			  SCP_MUTE_L | SCP_MUTE_R | SCP_LED_ORANGE | \
-			  SCP_CF_POWER | SCP_JK_A | SCP_ADC_TEMP_ON )
+			  SCP_SD_CF_POWER | SCP_JK_A | SCP_ADC_TEMP_ON )
 #define SCP_IO_OUT	( SCP_CHRG_ON | SCP_MUTE_L | SCP_MUTE_R )
 
 /* SCOOP 2 */
@@ -134,8 +134,15 @@ unsigned short reset_scoop_gpio(unsigned short bit)
 	unsigned short gpio_bit;
 	gpio_bit = SCP_REG_GPWR & ~bit;
 	SCP_REG_GPWR = gpio_bit;
-
 	return gpio_bit;
+}
+
+unsigned short set_scoop_cpr(unsigned short bit)
+{
+  unsigned short cpr_bit;
+	cpr_bit = SCP_REG_CPR | bit;
+  SCP_REG_CPR = cpr_bit;
+  return cpr_bit;
 }
 
 unsigned short set_scoop2_gpio(unsigned short bit)

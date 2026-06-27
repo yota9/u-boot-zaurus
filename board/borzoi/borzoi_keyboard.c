@@ -12,6 +12,7 @@
 #include <stdio_dev.h>
 #include <asm/io.h>
 #include <asm/arch/pxa-regs.h>
+#include <mmc.h>
 
 #include "board.h"
 
@@ -54,6 +55,7 @@ static inline int gpio_level(unsigned long reg, int bit)
 	return !!(readl(reg) & (1u << bit));
 }
 
+static inline int no_sd_card(void)       { return gpio_level(GPLR0, 9);  }
 static inline int usb_is_client(void)    { return gpio_level(GPLR1, 9);  }
 static inline int btn_onoff(void)        { return gpio_level(GPLR2, 31); }
 static inline int bat_cover(void)        { return gpio_level(GPLR2, 26); }
@@ -63,6 +65,45 @@ static inline int sw_b(void)             { return gpio_level(GPLR3, 0);  }
 static inline int hinge_status(void)     { return (sw_a() << 1) | sw_b(); }
 static inline int hinge_is_flipped(void) { return hinge_status() == 0x1; }
 static inline int hinge_is_closed(void)  { return hinge_status() == 0x3; }
+
+static void sd_detect(void)
+{
+#ifdef	CONFIG_CMD_MMC
+#define SD_DEBOUNCE  10
+	static int ins_count = -1;
+
+	if (ins_count < 0) {
+		ins_count = no_sd_card() ? 0 : SD_DEBOUNCE;
+		return;
+	}
+
+	if (!no_sd_card()) {
+		if (ins_count < SD_DEBOUNCE) {
+			ins_count++;
+			if (ins_count == SD_DEBOUNCE) {
+				mdelay(500);
+				struct mmc *mmc = find_mmc_device(0);
+				if (mmc) {
+					mmc->has_init = 0;
+					if (mmc_init(mmc))
+						printf("SD: init failed\n");
+					else
+						printf("SD: card initalized\n");
+				}
+			}
+		}
+	} else {
+		if (ins_count >= SD_DEBOUNCE) {
+			struct mmc *mmc = find_mmc_device(0);
+			if (mmc)
+				mmc->has_init = 0;
+			printf("SD: card removed\n");
+		}
+		ins_count = 0;
+	}
+#undef SD_DEBOUNCE
+#endif
+}
 
 static void check_usb_host(void)
 {
@@ -292,6 +333,7 @@ static int bkeyboard_tstc(struct stdio_dev *dev)
 	check_is_charging();
 	check_power_off();
 	check_usb_host();
+	sd_detect();
 
 	/* still draining a pending escape seq or buffered char */
 	if (kbd_seq && *kbd_seq)
