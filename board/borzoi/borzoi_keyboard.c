@@ -111,21 +111,21 @@ static void check_is_charging(void) {
  * Base keymap
  */
 static const unsigned short keymap_base[KB_ROWS][KB_COLS] = {
- { K_CTRL,'1','3','5','6','7','9','0','\b',     0,      0,       0 }, /* r0 */
- {      0,'2','4','r','y','8','i','o','p',      0,      0,       0 }, /* r1 */
- {   '\t','q','e','t','g','u','j','k',  0,      0,      0,       0 }, /* r2 */
- {      0,'w','s','f','v','h','m','l',  0,      0,K_SHIFT,       0 }, /* r3 */
- {      0,'a','d','c','b','n','.',  0,'\r',     0,K_SHIFT,       0 }, /* r4 */
- {      0,'z','x','-',' ',',',  0,K_UP, 0,      0,      0,    K_FN }, /* r5 */
- {      0,'/','\'',K_CANCEL,'\r',0,K_LEFT,K_DOWN,K_RIGHT,0,0,    0 }, /* r6 */
+ { K_CTRL,'1','3','5','6','7','9','0','\b',     0,   '\r', K_CANCEL }, /* r0 */
+ {      0,'2','4','r','y','8','i','o','p',      0, K_DOWN,     K_UP }, /* r1 */
+ {   '\t','q','e','t','g','u','j','k',  0,      0,      0,        0 }, /* r2 */
+ {      0,'w','s','f','v','h','m','l',  0,      0,K_SHIFT,        0 }, /* r3 */
+ {      0,'a','d','c','b','n','.',  0,'\r',     0,K_SHIFT,        0 }, /* r4 */
+ {      0,'z','x','-',' ',',',  0,K_UP, 0,      0,      0,     K_FN }, /* r5 */
+ {      0,'/','\'',K_CANCEL,'\r',0,K_LEFT,K_DOWN,K_RIGHT,0,0,     0 }, /* r6 */
 };
 
 /*
  * Shift layer
  */
 static const unsigned short keymap_shift[KB_ROWS][KB_COLS] = {
- { K_CTRL,'!','#','%','&','\'',')','~','\b',    0,      0,       0 },
- {      0,'"','$','R','Y','(','I','O','P',      0,      0,       0 },
+ { K_CTRL,'!','#','%','&','\'',')','~','\b',    0,  '\r', K_CANCEL },
+ {      0,'"','$','R','Y','(','I','O','P',      0, K_DOWN,    K_UP },
  {   '\t','Q','E','T','G','U','J','K',  0,      0,      0,       0 },
  {      0,'W','S','F','V','H','M','L',  0,      0,K_SHIFT,       0 },
  {      0,'A','D','C','B','N','?',  0,'\r',     0,K_SHIFT,       0 },
@@ -137,8 +137,8 @@ static const unsigned short keymap_shift[KB_ROWS][KB_COLS] = {
  * Fn layer
  */
 static const unsigned short keymap_fn[KB_ROWS][KB_COLS] = {
- { K_CTRL,'1','3','5','6','7','9','0','\b',     0,      0,       0 },
- {      0,'2','4','+',']','8','i','o','p',      0,      0,       0 },
+ { K_CTRL,'1','3','5','6','7','9','0','\b',     0,  '\r', K_CANCEL },
+ {      0,'2','4','+',']','8','i','o','p',      0, K_DOWN,    K_UP },
  {   '\t','q','=','[',';','u','*','k', 0,       0,      0,       0 },
  {      0,'^','s','\\','v',':','m','|',  0,     0,K_SHIFT,       0 },
  {      0,'a','.','c','_','n','>',  0,'\r',     0,K_SHIFT,       0 },
