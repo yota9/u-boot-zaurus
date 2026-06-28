@@ -743,7 +743,12 @@ static void *next_cluster(fat_itr *itr)
 	if (itr->last_cluster)
 		return NULL;
 
-	sect = clust_to_sect(itr->fsdata, itr->next_clust);
+	if (itr->is_root && itr->fsdata->fatsize != 32)
+		sect = itr->fsdata->rootdir_sect +
+		       (itr->next_clust - itr->fsdata->root_cluster) *
+		       itr->fsdata->clust_size;
+	else
+		sect = clust_to_sect(itr->fsdata, itr->next_clust);
 
 	debug("FAT read(sect=%d), clust_size=%d, DIRENTSPERBLOCK=%zd\n",
 	      sect, itr->fsdata->clust_size, DIRENTSPERBLOCK);
@@ -767,7 +772,9 @@ static void *next_cluster(fat_itr *itr)
 	itr->clust = itr->next_clust;
 	if (itr->is_root && itr->fsdata->fatsize != 32) {
 		itr->next_clust++;
-		sect = clust_to_sect(itr->fsdata, itr->next_clust);
+		sect = itr->fsdata->rootdir_sect +
+			(itr->next_clust - itr->fsdata->root_cluster) *
+			itr->fsdata->clust_size;
 		if (sect - itr->fsdata->rootdir_sect >=
 		    itr->fsdata->rootdir_size) {
 			debug("nextclust: 0x%x\n", itr->next_clust);
