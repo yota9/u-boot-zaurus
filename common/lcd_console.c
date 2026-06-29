@@ -15,6 +15,11 @@
 
 static struct console_t cons;
 
+static int ansi_esc;
+static int ansi_params[4];
+static int ansi_nparam;
+int lcd_ansi_reverse = 0;
+
 void lcd_set_col(short col)
 {
 	cons.curr_col = col;
@@ -46,6 +51,13 @@ static void lcd_putc_xy0(struct console_t *pcons, ushort x, ushort y, char c)
 	int fg_color = lcd_getfgcolor();
 	int bg_color = lcd_getbgcolor();
 	int i, row;
+
+	if (lcd_ansi_reverse) {
+        int tmp = fg_color;
+        fg_color = bg_color;
+        bg_color = tmp;
+    }
+
 	fbptr_t *dst = (fbptr_t *)pcons->fbbase +
 				  y * pcons->lcdsizex +
 				  x;
@@ -163,6 +175,84 @@ void lcd_putc(const char c)
 		return;
 	}
 
+    if (ansi_esc == 0 && c == '\e') {
+        ansi_esc = 1;
+        return;
+    }
+    if (ansi_esc == 1) {
+        if (c == '[') {
+            ansi_esc = 2;
+            ansi_nparam = 0;
+            ansi_params[0] = 0;
+        } else {
+            ansi_esc = 0;
+        }
+        return;
+    }
+    if (ansi_esc == 2) {
+        if (c >= '0' && c <= '9') {
+            ansi_params[ansi_nparam] = ansi_params[ansi_nparam] * 10 + (c - '0');
+            return;
+        }
+        if (c == ';') {
+            if (ansi_nparam < 3) ansi_nparam++;
+            ansi_params[ansi_nparam] = 0;
+            return;
+        }
+        if (c == '?') {
+            return;
+        }
+        ansi_esc = 0;
+        switch (c) {
+        case 'H': // CURSOR_POSITION
+        case 'f':
+		{
+			int row = ansi_nparam >= 0 ? ansi_params[0] : 1;
+			int col = ansi_nparam >= 1 ? ansi_params[1] : 1;
+			lcd_position_cursor(col ? col - 1 : 0, row ? row - 1 : 0);
+		}
+		return;
+        case 'J': // CLEAR_CONSOLE
+            if (ansi_params[0] == 2) {
+				int bg = lcd_getbgcolor();
+				fbptr_t *p = (fbptr_t *)cons.fbbase;
+				int total = cons.lcdsizex * cons.lcdsizey;
+				int k;
+				for (k = 0; k < total; k++)
+					p[k] = bg;
+				lcd_position_cursor(0, 0);
+            }
+            return;
+        case 'K': // CLEAR LINE
+		{
+			int bg = lcd_getbgcolor();
+			if (ansi_params[0] == 2) {
+				cons.fp_console_setrow(&cons, cons.curr_row, bg);
+			} else {
+				int saved_col = cons.curr_col;
+				int col;
+				for (col = cons.curr_col; col < cons.cols; col++) {
+					cons.curr_col = col;
+					cons.fp_putc_xy(&cons,
+									col * VIDEO_FONT_WIDTH,
+									cons.curr_row * VIDEO_FONT_HEIGHT,
+									' ');
+				}
+				cons.curr_col = saved_col;
+			}
+		}
+        return;
+        case 'm': // REVERSE COLOR
+            lcd_ansi_reverse = (ansi_params[0] == 7) ? 1 : 0;
+            return;
+        case 'l':
+        case 'h':
+            return;
+        default:
+            return;
+        }
+    }
+
 	switch (c) {
 	case '\r':
 		cons.curr_col = 0;
@@ -255,4 +345,3 @@ U_BOOT_CMD(
 	"print string on lcd-framebuffer",
 	"    <string>"
 );
-

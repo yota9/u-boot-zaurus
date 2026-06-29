@@ -14,6 +14,12 @@ static void lcd_putc_xy90(struct console_t *pcons, ushort x, ushort y, char c)
 	int bg_color = lcd_getbgcolor();
 	int col, i;
 
+	if (lcd_ansi_reverse) {
+        int tmp = fg_color;
+        fg_color = bg_color;
+        bg_color = tmp;
+    }
+
 	fbptr_t *dst = (fbptr_t *)pcons->fbbase +
 				  (x+1) * pcons->lcdsizex -
 				  y;
@@ -66,6 +72,13 @@ static void lcd_putc_xy180(struct console_t *pcons, ushort x, ushort y, char c)
 	int fg_color = lcd_getfgcolor();
 	int bg_color = lcd_getbgcolor();
 	int i, row;
+
+	if (lcd_ansi_reverse) {
+        int tmp = fg_color;
+        fg_color = bg_color;
+        bg_color = tmp;
+    }
+
 	fbptr_t *dst = (fbptr_t *)pcons->fbbase +
 				  pcons->lcdsizex +
 				  pcons->lcdsizey * pcons->lcdsizex -
@@ -115,6 +128,13 @@ static void lcd_putc_xy270(struct console_t *pcons, ushort x, ushort y, char c)
 	int fg_color = lcd_getfgcolor();
 	int bg_color = lcd_getbgcolor();
 	int i, col;
+
+	if (lcd_ansi_reverse) {
+        int tmp = fg_color;
+        fg_color = bg_color;
+        bg_color = tmp;
+    }
+
 	fbptr_t *dst = (fbptr_t *)pcons->fbbase +
 				  pcons->lcdsizey * pcons->lcdsizex -
 				  (x+1) * pcons->lcdsizex +

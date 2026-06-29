@@ -17,6 +17,8 @@
 #include <asm/byteorder.h>
 #endif
 
+extern int lcd_ansi_reverse;
+
 int bmp_display(ulong addr, int x, int y);
 struct bmp_image *gunzip_bmp(unsigned long addr, unsigned long *lenp,
 			     void **alloc_addr);
