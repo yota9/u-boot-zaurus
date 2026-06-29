@@ -16,7 +16,7 @@
 #define SCP_CPR  0x0C /* Card Power Register */
 #define SCP_CCR  0x10 /* Card Control Register */
 #define SCP_IRR  0x14 /* Interrupt Routing Register */
-#define SCP_IRM  0x14 /* Interrupt ? Mask */
+#define SCP_IRM  0x14 /* Interrupt Request Mask */
 #define SCP_IMR  0x18 /* Interrupt Mask Register */
 #define SCP_ISR  0x1C /* Interrupt Status Register */
 #define SCP_GPCR 0x20 /* General Purpose Control Register */
@@ -145,6 +145,28 @@ unsigned short set_scoop_cpr(unsigned short bit)
   return cpr_bit;
 }
 
+unsigned short reset_scoop_cpr(unsigned short bit)
+{
+  unsigned short cpr_bit;
+  cpr_bit = SCP_REG_CPR & ~bit;
+  SCP_REG_CPR = cpr_bit;
+  return cpr_bit;
+}
+
+unsigned short scoop_card_control(unsigned short val)
+{
+  return SCP_REG_CCR = val;
+}
+
+unsigned short scoop_card_status(void)
+{
+  /* Clear pending interrupts */
+  SCP_REG_IRM = 0x00FF;
+  SCP_REG_ISR = 0x0000;
+  SCP_REG_IRM = 0x0000;
+  return SCP_REG_CSR;
+}
+
 unsigned short set_scoop2_gpio(unsigned short bit)
 {
   unsigned short gpio_bit;
@@ -161,7 +183,38 @@ unsigned short reset_scoop2_gpio(unsigned short bit)
   return gpio_bit;
 }
 
-void scoop_init(void) {
+unsigned short set_scoop2_cpr(unsigned short bit)
+{
+  unsigned short cpr_bit;
+	cpr_bit = SCP2_REG_CPR | bit;
+  SCP2_REG_CPR = cpr_bit;
+  return cpr_bit;
+}
+
+unsigned short reset_scoop2_cpr(unsigned short bit)
+{
+  unsigned short cpr_bit;
+  cpr_bit = SCP2_REG_CPR & ~bit;
+  SCP2_REG_CPR = cpr_bit;
+  return cpr_bit;
+}
+
+unsigned short scoop2_card_control(unsigned short val)
+{
+  return SCP2_REG_CCR = val;
+}
+
+unsigned short scoop2_card_status(void)
+{
+  /* Clear pending interrupts */
+  SCP2_REG_IRM = 0x00FF;
+  SCP2_REG_ISR = 0x0000;
+  SCP2_REG_IRM = 0x0000;
+  return SCP2_REG_CSR;
+}
+
+void scoop_init(void)
+{
     scoop1_init();
     scoop2_init();
 }

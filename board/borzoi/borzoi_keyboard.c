@@ -322,6 +322,7 @@ static int bkeyboard_tstc(struct stdio_dev *dev)
 	check_is_charging();
 	check_power_off();
 	sd_detect();
+	ide_detect();
 
 	/* still draining a pending escape seq or buffered char */
 	if (kbd_seq && *kbd_seq)
