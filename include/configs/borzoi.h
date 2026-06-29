@@ -20,7 +20,6 @@
 #define CONFIG_SYS_MEM_TOP_HIDE 0x100000 /* Reserve 1MB for stack below */
 #define CONFIG_SYS_INIT_SP_ADDR 0xa3FFFF00
 #define CONFIG_ENV_SIZE		0x40000 /* Default value */
-#define CONFIG_SYS_LOAD_ADDR    0xa1000000 /* ~16 MB offset to load other images */
 #define CONFIG_SYS_MALLOC_LEN	(512 * 1024)
 
 /* GPIO */
@@ -97,10 +96,24 @@
 #define CONFIG_CMDLINE_TAG
 #define CONFIG_INITRD_TAG
 
-#define CONFIG_EXTRA_ENV_SETTINGS \
-    "stdin=bkeyboard\0" \
-    "stdout=lcd\0" \
-    "stderr=lcd\0"
+/* Show bootmenu by default */
+#define CONFIG_MENU_SHOW
+
+/* Default boot settings */
+#define CONFIG_SYS_LOAD_ADDR    0xa1000000
+#define CONFIG_BOOTFILE   "/boot/zImage"
+
+#define CONFIG_EXTRA_ENV_SETTINGS                           \
+    "stdin=bkeyboard\0"                                     \
+    "stdout=lcd\0"                                          \
+    "stderr=lcd\0"                                          \
+                                                            \
+    "bootmenu_0=Boot HDD=load ide 2:3 ; bootz\0"            \
+    "bootmenu_1=Boot SD=load mmc 0 ; bootz\0"               \
+    "bootmenu_2=Boot CF=load ide 0 ; bootz\0"               \
+    "bootmenu_3=Boot NAND=fsload; bootz\0"                  \
+    "bootmenu_4=Boot USB=usb start; load usb 0 ; bootz\0"   \
+    "bootmenu_5=Power off=reset\0"
 
 #include "pxa-common.h"
 
