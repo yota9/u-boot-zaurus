@@ -3,6 +3,189 @@
 # (C) Copyright 2000 - 2013
 # Wolfgang Denk, DENX Software Engineering, wd@denx.de.
 
+U-Boot for the Sharp Zaurus SL-C3100 (Borzoi)
+=============================================
+
+A port of U-Boot 2019.04 to the Sharp Zaurus SL-C3100 (codename Borzoi),
+an Intel PXA270 (ARMv5TE, 416 MHz) clamshell PDA.
+
+Because the SL-C3000 (Spitz) and SL-C3200 (Terrier) share the same PXA270
+platform and the same Spitz-family board design, this port is expected to
+work on the SL-C3000 / SL-C3200 as well (untested on those models -
+feedback welcome).
+
+  /!\  WARNING: Read the backup section before flashing. Installing U-Boot
+       overwrites the normal kernel slot in NAND. Make a backup of the
+       original Sharp kernel first so you can always restore the device to
+       stock.
+
+
+What works
+----------
+
+This is a fairly complete port - the following has been tested on real
+hardware:
+
+- LCD display - full framebuffer console on the 640x480 rotated VGA panel,
+  including a graphical boot menu (a small ANSI parser was added to the
+  legacy LCD console so the menu renders correctly).
+- Keyboard - the full Zaurus keyboard works: all modifier layers, key
+  autorepeat, and arrow keys (mapped to ANSI escapes for menu navigation).
+- Storage / boot sources - SD card, CompactFlash, internal Microdrive
+  (HDD), USB mass storage (OHCI host), and NAND/JFFS2.
+- PCMCIA - both slots usable simultaneously (CF + Microdrive + SD).
+- 5 tested boot methods (see below).
+
+
+Boot menu - 5 tested boot sources
+---------------------------------
+
+The boot menu is shown automatically at power-on and lets you pick where to
+boot from. All five entries have been verified on hardware:
+
+    ✅  NAND   - JFFS2 partition
+    ✅  HDD    - internal Microdrive
+    ✅  CF     - CompactFlash card
+    ✅  SD     - SD/MMC card
+    ✅  USB    - USB mass-storage device
+
+By default each entry loads the kernel from /boot/zImage on the chosen
+device. There is also an entry to drop to the U-Boot console and an entry
+to power off.
+
+
+Building
+--------
+
+A cross toolchain for arm-linux-gnueabi is required (soft-float EABI is
+correct for the ARMv5TE PXA270).
+
+    make borzoi_defconfig
+    make CROSS_COMPILE=arm-linux-gnueabi-
+
+The output you flash is u-boot-zimage.bin (see "Flashing U-Boot" below).
+
+
+Configuration options
+---------------------
+
+- CONFIG_BORZOI_SLOT0_IS_CF - selects whether internal CF slot 0
+  contains CF card, instead of standard microdrive.
+
+
+Before you flash: back up NAND
+------------------------------
+
+Flashing U-Boot writes into the normal kernel slot of NAND (ModuleID 5,
+logical address 0xE0000, size 0x13C000). This overwrites the original Sharp
+kernel. The Sharp boot loader in NOR is NOT touched, so the device can
+always be recovered as long as you keep a backup.
+
+Do BOTH of the following backups before flashing - they serve different
+purposes.
+
+Step 1 - Full 1:1 NAND backup (Sharp service menu)
+..................................................
+
+A complete dump of NAND to a card. This is your safety net: it captures
+everything and lets you restore the device to exactly stock if anything
+goes wrong.
+
+  1. Unlock and remove the battery, wait ~5 seconds, then re-insert and
+     lock it.
+  2. Hold down the "D" and "M" keys and switch the device on. Keep D + M
+     held the whole time, or the menu will not appear. (Plug in the AC
+     adapter.)
+  3. You'll get a multi-page English service menu. Go to page 3/3 and
+     choose option 1 - "NAND Flash backup" (writes a ROM image to your
+     CF/SD card).
+       - The backup file is named systc310.dbk on the SL-C3100
+         (systc300.dbk on the SL-C3000, systc320.dbk on the SL-C3200).
+       - A card with at least ~134 MB free is required.
+       - Option 10 - "NAND Flash Restore" writes a systc3x0.dbk back to
+         restore stock. To leave the service menu, perform a hard reset.
+
+Step 2 - Separate kernel backup (rescue Linux + nandlogical)
+............................................................
+
+Also pull out just the stock kernel as its own file. This is worth doing
+even though you already have the full backup, for two reasons:
+
+  - Easy restore. Putting the kernel back is a quick nandlogical write of
+    one small region - much faster and simpler than restoring the entire
+    NAND image.
+  - Boot the stock kernel from anywhere with U-Boot. Because it's a
+    standalone kernel image, you can drop it on an SD/CF/USB device and
+    have U-Boot boot the original Sharp kernel directly - without writing
+    it back into NAND at all. Great for keeping the stock kernel one menu
+    entry away while U-Boot lives in the kernel slot.
+
+Dump exactly the region U-Boot will overwrite - logical offset 0xE0000,
+length 0x13C000:
+
+    nandlogical /dev/mtd1 READ 0xE0000 0x13C000 /mnt/card/zImage-stock.bin
+
+(nandlogical is Sharp's tool that addresses NAND through the logical/FTL
+layer. The device node is the NAND "smf" partition - /dev/mtd1 on a stock
+unit; confirm on your device if it differs.)
+
+You can reach the nandlogical shell from the patched updater's menu
+(option 1 - shell, see "Flashing U-Boot" below). To restore the kernel
+into NAND later:
+
+    nandlogical /dev/mtd1 WRITE 0xE0000 0x13C000 zImage-stock.bin
+
+
+Flashing U-Boot
+---------------
+
+U-Boot is installed using the standard Sharp updater mechanism. The
+updater_borzoi/ directory contains two files:
+
+- updater.sh - a tiny bootstrap that the Sharp loader runs. It is
+  "encrypted" with the Sharp 256-byte substitution table (a byte-
+  substitution cipher - NOT a simple XOR). All it does once decoded is
+  source the real script:  . $1/updater_src.sh
+- updater_src.sh - the actual logic (a modified community/OpenEmbedded
+  updater). This one is stored unencrypted on the card.
+
+Patched updater menu
+....................
+
+This updater has been patched to show a menu at start instead of
+immediately flashing. When it runs you get four choices:
+
+  1. Drop into a shell on the rescue kernel (handy for nandlogical
+     backups, poking around, etc.)
+  2. Update - flash the U-Boot image into the kernel slot
+     (nandlogical $SMF_MTD WRITE 0xE0000 ... u-boot.bin, ModuleID 5)
+  3. Partition manager
+  4. Reboot
+
+Entering the update menu
+........................
+
+  1. Copy these three files to the root of a CF or SD card:
+       - updater.sh
+       - updater_src.sh
+       - u-boot-zimage.bin
+  2. Power off the device, insert the card, hold the external "OK" button,
+     and switch the device on - this boots the maintenance/update system.
+  3. Confirm with OK to start the updater, select the last menu option and
+     select the card (SD or CF) as the source when asked.
+  4. In the patched updater menu, choose 2 - Update to flash U-Boot.
+     (Or 1 - shell first if you still need to take the nandlogical kernel
+     backup.)
+
+On the next normal boot, U-Boot starts and shows its boot menu. The U-Boot
+image must be <= 0x13C000 (~1.27 MB) to fit the kernel slot; the current
+build fits comfortably.
+
+If anything goes wrong, boot back into the service menu (D + M) and restore
+your full NAND backup (systc310.dbk), or restore zImage-stock.bin with
+nandlogical. (You can also just keep zImage-stock.bin on a card and boot it
+from the U-Boot menu without restoring it to NAND at all.)
+
 Summary:
 ========
 
